@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-05T07:03:41.506041Z",
+  "_captured_run_id": "r_021d310f70554fea8f0c4506d48f7eb1",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: There were 30 observations read from the data set WORK.WINE.",
+    "NOTE: There were 30 observations read from the data set WORK.WINE.",
+    "NOTE: There were 30 observations read from the data set WORK.WINE_NEW."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
