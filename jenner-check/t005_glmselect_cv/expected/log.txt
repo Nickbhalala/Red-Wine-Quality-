@@ -1,0 +1,166 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * Final Project SAS Code - Red Wine Dataset
+5
+6          * Importing file and printing dataset;
+7          data wine;
+8          infile datalines dlm=' ' truncover;
+9          input fixed_acidity volatile_acidity citric_acid residual_sugar chlorides free_sulfur_dioxide total_sulfur_dioxide density pH sulphates alcohol quality;
+10         datalines;
+41         ;
+42         run;
+NOTE: DATA WORK.WINE
+
+NOTE: Processing inline DATALINES (30 lines)
+
+NOTE: The data set WORK.WINE has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+43
+44         TITLE "Wine Dataset";
+45         PROC PRINT;
+46         RUN;
+NOTE: PROC PRINT data=WORK.WINE
+
+
+NOTE: There were 30 observations read from the data set WORK.WINE.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+47
+48         *Drop quality variable;
+49         data wine_new;
+50         * set copies original dataset;
+51         set wine;
+52         drop quality;
+53         RUN;
+NOTE: DATA WORK.WINE_NEW
+
+
+NOTE: There were 30 observations read from the data set WORK.WINE.
+NOTE: The data set WORK.WINE_NEW has 30 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+54         proc print data = wine_new;
+55         RUN;
+NOTE: PROC PRINT data=WORK.WINE_NEW
+
+
+NOTE: There were 30 observations read from the data set WORK.WINE_NEW.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         * Apply transformations to the variables if needed (make sure to use wine_new from now on);
+58
+59         data wine_new;
+60         set wine_new;
+61         sqrtSulphates=sqrt(sulphates);
+62         sqrtVolatile=sqrt(volatile_acidity);
+63         sqrtRsugar=sqrt(residual_sugar);
+64         sqrtFreesulfur=sqrt(free_sulfur_dioxide);
+65         sqrtTotalsulfur=sqrt(total_sulfur_dioxide);
+66         sqrtChl=sqrt(chlorides);
+67         run;
+NOTE: DATA WORK.WINE_NEW
+
+
+NOTE: There were 30 observations read from the data set WORK.WINE_NEW.
+NOTE: The data set WORK.WINE_NEW has 30 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+68         proc print data=wine_new;
+69         run;
+NOTE: PROC PRINT data=WORK.WINE_NEW
+
+
+NOTE: There were 30 observations read from the data set WORK.WINE_NEW.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+70
+71         proc reg;
+72         model density = sqrtSulphates sqrtVolatile sqrtRsugar sqrtFreesulfur sqrtTotalsulfur sqrtChl fixed_acidity citric_acid pH alcohol;
+73         run;
+74         * Split data into training/testing;
+75
+76
+77
+78         *Select Train and Test Observations;
+79         * Compute regression analysis with the training set using at least 2 different variable selection methods;
+80
+81         title "Test and Train Sets For Density";
+82         proc surveyselect data=wine_new out=xv_all seed=56749
+NOTE: PROC REG data=WORK.WINE_NEW
+
+NOTE: PROC REG: processed 1 job(s) in batch
+83         samprate=0.75 outall;
+84         run;
+NOTE: PROC SURVEYSELECT data=WORK.WINE_NEW
+
+85
+86         proc print;
+87         run;
+NOTE: PROC PRINT data=WORK.XV_ALL
+
+
+NOTE: There were 30 observations read from the data set WORK.XV_ALL.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+88
+89         *Same dataset with train/test split to create new y var;
+90         data xv_all;
+91         set xv_all;
+92         if selected then new_y=density; *If selected is equal to 1, then new_y will equal density;
+93         run;
+NOTE: DATA WORK.XV_ALL
+
+
+NOTE: There were 30 observations read from the data set WORK.XV_ALL.
+NOTE: The data set WORK.XV_ALL has 30 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+94         proc print data=xv_all;
+95         run;
+NOTE: PROC PRINT data=WORK.XV_ALL
+
+
+NOTE: There were 30 observations read from the data set WORK.XV_ALL.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96
+97         * Remove influential observations and outliers/write into new dataset;
+98         data final_wine;
+99         set xv_all;
+100        if _n_ in (244,245,410,494,499,500,511,557,559,609,652,653,1427) then delete;
+101        run;
+NOTE: DATA WORK.FINAL_WINE
+
+
+NOTE: There were 30 observations read from the data set WORK.XV_ALL.
+NOTE: The data set WORK.FINAL_WINE has 30 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        proc glmselect data=final_wine
+104        	plots=(asePlot Criteria);
+105        model density = sqrtSulphates sqrtVolatile sqrtRsugar sqrtFreesulfur sqrtTotalsulfur sqrtChl fixed_acidity pH alcohol/
+106        	selection=backward(stop=cv)cvMethod=split(5) cvDetails=all;
+107        run;
+NOTE: PROC GLMSELECT data=WORK.FINAL_WINE
+
+NOTE: ODS plot written: ./ods_output/glmselect_criterionpanel.svg
+NOTE: ODS plot written: ./ods_output/glmselect_ase.svg
+NOTE: PROC GLMSELECT statement used.
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg

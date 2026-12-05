@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_holdout_validation",
+  "source_file": "DSC 323 Final Project/Versions of the Code/codev1_exploratory (4).sas",
+  "source_blob_sha": "1851703420004453562452932399eb2aa9a2dfaf",
+  "source_commit": "becf82dd1ce1b62ba8912b2805d547d67acbe175",
+  "notes": "Train/test split then holdout prediction, RMSE/MAE summary and observed-vs-predicted correlation. PROC IMPORT of winequality-red.csv replaced by an inline datalines step holding the first 30 rows (underscore variable names as PROC IMPORT yields); analysis steps unchanged."
+}
